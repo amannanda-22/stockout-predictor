@@ -15,9 +15,10 @@ export function pickHero(rows: ProductRow[], today: string): ProductRow | undefi
   const due = (r: ProductRow) => (r.orderBy ? daysBetween(today, r.orderBy) : -1);
   // The demonstration moves the date up to 15 days later than ideal.
   const lateHurts = (r: ProductRow) => r.stockoutDate !== null && daysBetween(today, r.stockoutDate) < Math.min(due(r) + 15, 28) + r.leadTimeDays - 1;
-  const clear = ranked.filter((r) => r.incoming === 0 && r.model === "LightGBM" && lateHurts(r));
+  const clear = ranked.filter((r) => r.incoming === 0 && lateHurts(r));
   return (
-    clear.find((r) => r.xyz !== "Z" && due(r) >= 3 && due(r) <= 9) ?? clear.find((r) => due(r) >= 1 && due(r) <= 14) ??
+    clear.find((r) => r.model === "LightGBM" && r.xyz !== "Z" && due(r) >= 3 && due(r) <= 9) ??
+    clear.find((r) => due(r) >= 1 && due(r) <= 20) ?? clear.find((r) => r.onHand > 0) ??
     ranked.find((r) => r.orderQuantity > 0 && r.onHand > r.safetyStock) ?? ranked[0]
   );
 }

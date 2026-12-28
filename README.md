@@ -200,6 +200,8 @@ netlify env:set DATA_URL https://raw.githubusercontent.com/<you>/stockout-predic
 netlify deploy --prod
 ```
 
+A production deploy costs 15 of the free plan's 300 monthly credits, and requests use some too. When they run out, Netlify stops new deploys and may pause every site on the account until the next month.
+
 The first production deploy creates the Postgres database and applies [the migration](netlify/database/migrations). To publish data from your fork, enable Actions and start "Daily forecast" once. It needs no secrets.
 
 ## Tests
@@ -210,7 +212,7 @@ The first production deploy creates the Postgres database and applies [the migra
 | Vitest | 132 | Python and TypeScript parity, every API route, data refresh and outages, the approval workflow, the assistant, components |
 | Playwright | 65 | Every page in dark and light, on desktop and phone: loads, fits, no console errors, WCAG AA. Also approving, editing and exporting an order. |
 
-The browser tests also run against the live site: `BASE_URL=https://stock-out-predictor.netlify.app npm run test:e2e`. [Every push](https://github.com/amannanda-22/stockout-predictor/actions/workflows/ci.yml) runs all three suites, plus `setup.bat` and `run.bat` on a clean Windows machine.
+The browser tests can also check a deployed copy: set `BASE_URL` to its address, and run `npx playwright test landing workflow` and `npx playwright test pages` separately to stay under its limit of 300 requests a minute. All 65 passed on the live site on 28 December 2026. [Every push](https://github.com/amannanda-22/stockout-predictor/actions/workflows/ci.yml) runs all three suites, plus `setup.bat` and `run.bat` on a clean Windows machine.
 
 ## Data
 
