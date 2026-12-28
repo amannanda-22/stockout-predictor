@@ -8,7 +8,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { gunzipSync } from "node:zlib";
 import { projectFile } from "./files.ts";
@@ -47,7 +47,8 @@ function open(path: string, version: string, origin: AnalyticsDatabase["origin"]
 }
 
 function unpack(compressed: Uint8Array, version: string, origin: AnalyticsDatabase["origin"]): AnalyticsDatabase {
-  const directory = join(tmpdir(), "stockout-predictor");
+  // Looked up indirectly: the bundler follows a plain tmpdir() call and packs that whole folder into the function.
+  const directory = [Reflect.apply(tmpdir, undefined, []), "stockout-predictor"].join(sep);
   mkdirSync(directory, { recursive: true });
   const path = join(directory, `${version.replace(/[^a-z0-9]/gi, "").slice(0, 40) || "db"}-${process.pid}.db`);
   if (!existsSync(path)) writeFileSync(path, gunzipSync(compressed));
