@@ -20,6 +20,15 @@ const pages = {
   print: lazy(() => import("./pages/print-order.tsx")),
 };
 
+// A tab left open across a release asks for files that no longer exist. Loading the page again gets the new ones.
+addEventListener("vite:preloadError", (event) => {
+  const last = Number(sessionStorage.getItem("reloaded-at"));
+  if (Date.now() - last < 30_000) return;
+  sessionStorage.setItem("reloaded-at", String(Date.now()));
+  event.preventDefault();
+  location.reload();
+});
+
 function Problem({ title, text }: { title: string; text: string }) {
   return (
     <main className="mx-auto grid min-h-dvh max-w-lg content-center justify-items-start gap-4 p-6">

@@ -11,6 +11,12 @@
   # Read from disk at run time, so esbuild cannot find them by itself.
   included_files = ["sql/*.sql", "artifacts/backtest.csv.gz", "data/snapshot/stockout.db.gz"]
 
+# Without this a missing script would be answered with a web page.
+[[redirects]]
+  from = "/assets/*"
+  to = "/index.html"
+  status = 404
+
 # Client-side routes. /api/* is claimed by the function before this applies.
 [[redirects]]
   from = "/*"

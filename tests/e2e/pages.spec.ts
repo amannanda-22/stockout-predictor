@@ -15,7 +15,7 @@ for (const theme of ["dark", "light"] as const) {
       await page.addInitScript((value) => localStorage.setItem("theme", value), theme);
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
-      await expect(page.locator(".skeleton")).toHaveCount(0);
+      await expect(page.locator(".skeleton, [aria-busy=true]")).toHaveCount(0);
       await expect(page.getByText("This could not be loaded")).toHaveCount(0);
       await expectNoSidewaysScroll(page);
       await expectAccessible(page);

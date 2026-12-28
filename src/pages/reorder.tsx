@@ -226,7 +226,7 @@ function WhatIf() {
       </Panel>
       <Loaded resource={{ data: result, error, retry: () => setAttempt(attempt + 1) }} skeleton={<Skeleton className="h-96" />}>
         {(data) => (
-          <div className={`grid content-start gap-5 transition-opacity ${pending ? "opacity-60" : ""}`}>
+          <div aria-busy={pending} className={`grid content-start gap-5 motion-safe:transition-opacity ${pending ? "opacity-60" : ""}`}>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-5 rounded-xl border border-line bg-surface p-5 xl:grid-cols-4" aria-live="polite">
               {figures.map(([label, key]) => (
                 <div key={key}><dt className="text-sm text-soft">{label}</dt><dd className="font-display text-2xl font-semibold">{count(data.scenario[key])}</dd><dd className="text-sm text-soft">{count(data.baseline[key])} today</dd></div>
