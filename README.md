@@ -202,6 +202,16 @@ netlify deploy --prod
 
 The first production deploy creates the Postgres database and applies [the migration](netlify/database/migrations). To publish data from your fork, enable Actions and start "Daily forecast" once. It needs no secrets.
 
+## Tests
+
+| Suite | Tests | Covers |
+| --- | ---: | --- |
+| Pytest | 56 | Cleaning, leak-free features, reorder maths, the pipeline including failures |
+| Vitest | 131 | Python and TypeScript parity, every API route, data refresh and outages, the approval workflow, the assistant, components |
+| Playwright | 65 | Every page in dark and light, on desktop and phone: loads, fits, no console errors, WCAG AA. Also approving, editing and exporting an order. |
+
+The browser tests also run against the live site: `BASE_URL=https://stock-out-predictor.netlify.app npm run test:e2e`. [Every push](https://github.com/amannanda-22/stockout-predictor/actions/workflows/ci.yml) runs all three suites, plus `setup.bat` and `run.bat` on a clean Windows machine.
+
 ## Data
 
 [Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii) by Daqing Chen, UCI Machine Learning Repository, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It holds 1,067,371 invoice lines from a UK online gift shop, December 2009 to December 2011. Cleaning keeps 1,008,060 of them, and 140 products are used.

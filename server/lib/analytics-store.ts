@@ -13,6 +13,7 @@ import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { gunzipSync } from "node:zlib";
 
 const RECHECK_MS = 10 * 60_000;
+const RETRY_MS = 60_000;
 const LOCAL = join(process.cwd(), "data", "stockout.db");
 const SNAPSHOT = join(process.cwd(), "data", "snapshot", "stockout.db.gz");
 const SQL_DIRECTORY = join(process.cwd(), "sql");
@@ -27,6 +28,7 @@ export interface AnalyticsDatabase {
 
 let current: AnalyticsDatabase | undefined;
 let checkedAt = 0;
+let failed = false;
 let etag = "";
 let pending: Promise<AnalyticsDatabase> | undefined;
 
@@ -65,6 +67,7 @@ async function refresh(): Promise<AnalyticsDatabase> {
     }
     return current ?? unpack(readFileSync(SNAPSHOT), "snapshot", "bundled snapshot");
   }
+  failed = false;
   try {
     const response = await fetch(url, { headers: etag ? { "If-None-Match": etag } : {}, signal: AbortSignal.timeout(8000) });
     if (response.status === 304 && current) return current;
@@ -74,13 +77,14 @@ async function refresh(): Promise<AnalyticsDatabase> {
     etag = tag;
     return loaded;
   } catch (error) {
+    failed = true;
     console.error("Could not refresh the published database:", error);
     return current ?? unpack(readFileSync(SNAPSHOT), "snapshot", "bundled snapshot");
   }
 }
 
 export async function analytics(): Promise<AnalyticsDatabase> {
-  const maxAge = process.env.DATA_URL ? RECHECK_MS : 2000;
+  const maxAge = process.env.DATA_URL ? (failed ? RETRY_MS : RECHECK_MS) : 2000;
   if (current && Date.now() - checkedAt < maxAge) return current;
   pending ??= refresh().finally(() => {
     pending = undefined;
