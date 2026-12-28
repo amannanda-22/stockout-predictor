@@ -77,11 +77,13 @@ def test_replay_advances_a_day_and_wraps(database):
     engine.dispose()
 
 
+def test_supplier_terms_do_not_change_during_the_replay(products, daily):
+    first, last = (operations.with_terms(products, daily[daily["date"] <= day]) for day in ("2011-09-11", "2011-12-09"))
+    pd.testing.assert_frame_equal(first, last)
+
+
 def test_simulated_stock_is_consistent_between_days(products, daily):
-    price = daily.sort_values("date").groupby("sku")["price"].last()
-    some = products.iloc[:10].copy()
-    terms = [operations.product_terms(s, price[s]) for s in some["sku"]]
-    some["moq"], some["pack_size"] = [t["moq"] for t in terms], [t["pack_size"] for t in terms]
+    some = operations.with_terms(products.iloc[:10], daily)
     mine = daily[daily["sku"].isin(some["sku"])]
     ledgers = [operations.simulate(build_panel(some, mine, CATEGORIES, d), some)[0] for d in ("2011-09-11", "2011-09-20")]
     shared = ledgers[1][ledgers[1]["date"] <= "2011-09-11"].reset_index(drop=True)

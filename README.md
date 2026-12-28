@@ -107,14 +107,14 @@ An example from 20 September 2011, Jumbo Bag Woodland Animals (20712):
 | Step | Units |
 | --- | ---: |
 | Demand during the 10-day lead time | 326 |
-| Safety stock for 95% service | + 440 |
-| **Reorder point** | **766** |
+| Safety stock for 95% service | + 442 |
+| **Reorder point** | **768** |
 | Demand for the following 28 days | + 777 |
-| Target level | 1,543 |
+| Target level | 1,545 |
 | In stock | − 44 |
 | Already on order | − 468 |
-| Needed | 1,031 |
-| **Order, in packs of 12** | **1,032** |
+| Needed | 1,033 |
+| **Order, in packs of 12** | **1,044** |
 
 **ABC/XYZ.** A, B and C split products at 80% and 95% of yearly sales value. X, Y and Z split them at 50% and 100% weekly variation. Both boundaries can be moved in the app, and every segment follows.
 
@@ -206,7 +206,7 @@ The first production deploy creates the Postgres database and applies [the migra
 
 | Suite | Tests | Covers |
 | --- | ---: | --- |
-| Pytest | 56 | Cleaning, leak-free features, reorder maths, the pipeline including failures |
+| Pytest | 57 | Cleaning, leak-free features, reorder maths, the pipeline including failures |
 | Vitest | 132 | Python and TypeScript parity, every API route, data refresh and outages, the approval workflow, the assistant, components |
 | Playwright | 65 | Every page in dark and light, on desktop and phone: loads, fits, no console errors, WCAG AA. Also approving, editing and exporting an order. |
 

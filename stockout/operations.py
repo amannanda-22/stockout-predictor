@@ -55,6 +55,14 @@ def product_terms(sku: str, price: float) -> dict:
     return {"pack_size": pack, "moq": pack * int(rng.choice([1, 2, 3]))}
 
 
+def with_terms(products: pd.DataFrame, daily: pd.DataFrame) -> pd.DataFrame:
+    """Add supplier terms. They use the median price before the replay starts, so they stay the same every day."""
+    before = daily[pd.to_datetime(daily["date"]) <= pd.Timestamp(config.REPLAY_START)]
+    price = before.groupby("sku")["price"].median()
+    terms = [product_terms(sku, price[sku]) for sku in products["sku"]]
+    return products.assign(moq=[t["moq"] for t in terms], pack_size=[t["pack_size"] for t in terms])
+
+
 def simulate(panel: Panel, products: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Daily stock ledger and purchase orders up to the panel's last day."""
     first = int(panel.days.get_loc(LEDGER_START))

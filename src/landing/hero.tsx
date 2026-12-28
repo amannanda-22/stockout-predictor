@@ -9,12 +9,15 @@ import { useCompact, useReducedMotion } from "../lib/hooks.ts";
 
 export const POLICY: Policy = { serviceLevel: DEFAULT_SETTINGS.serviceLevel, coverDays: DEFAULT_SETTINGS.coverDays, demandFactor: 1, leadTimeExtra: 0 };
 
-/** A best seller that will need an order in the next few days, so the timeline has a decision to show. */
+/** A best seller that needs an order in the next few days and runs out if it comes late, so the timeline has a decision to show. */
 export function pickHero(rows: ProductRow[], today: string): ProductRow | undefined {
   const ranked = [...rows].sort((a, b) => b.salesValue - a.salesValue);
   const due = (r: ProductRow) => (r.orderBy ? daysBetween(today, r.orderBy) : -1);
+  // The demonstration moves the date up to 15 days later than ideal.
+  const lateHurts = (r: ProductRow) => r.stockoutDate !== null && daysBetween(today, r.stockoutDate) < Math.min(due(r) + 15, 28) + r.leadTimeDays - 1;
+  const clear = ranked.filter((r) => r.incoming === 0 && r.model === "LightGBM" && lateHurts(r));
   return (
-    ranked.find((r) => r.incoming === 0 && r.model === "LightGBM" && r.xyz !== "Z" && due(r) >= 3 && due(r) <= 9) ??
+    clear.find((r) => r.xyz !== "Z" && due(r) >= 3 && due(r) <= 9) ?? clear.find((r) => due(r) >= 1 && due(r) <= 14) ??
     ranked.find((r) => r.orderQuantity > 0 && r.onHand > r.safetyStock) ?? ranked[0]
   );
 }

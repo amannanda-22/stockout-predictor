@@ -8,7 +8,8 @@ const live = process.env.BASE_URL;
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
-  workers: process.env.CI ? 2 : 4,
+  // Two stay under the live site's limit of 300 requests a minute.
+  workers: live ? 2 : process.env.CI ? 2 : 4,
   timeout: 45_000,
   expect: { timeout: 10_000 },
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",

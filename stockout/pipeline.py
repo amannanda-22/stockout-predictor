@@ -207,9 +207,7 @@ def execute(business_date: date | None = None, trigger: str = "manual", retrain:
                     raise ValueError(f"validation failed: {', '.join(failed)}")
                 entry["detail"] = f"{sum(c.passed for c in report.checks)} of {len(report.checks)} checks passed"
             with run.step("Update inventory") as entry:
-                price = visible.sort_values("date").groupby("sku")["price"].last()
-                terms = [operations.product_terms(sku, price[sku]) for sku in products["sku"]]
-                products = products.assign(moq=[t["moq"] for t in terms], pack_size=[t["pack_size"] for t in terms])
+                products = operations.with_terms(products, daily)
                 panel = build_panel(products, visible, CATEGORIES, today)
                 ledger, orders = operations.simulate(panel, products)
                 _clear_derived(connection)
