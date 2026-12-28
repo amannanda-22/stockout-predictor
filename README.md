@@ -2,7 +2,7 @@
 
 **Know what to stock before you run out.** A retail reorder tool that forecasts daily demand with honest uncertainty, works out when each product will run short, and drafts purchase orders that a person approves.
 
-**[Live site](https://stock-out-predictor.netlify.app)** | [Dashboard](https://stock-out-predictor.netlify.app/app) | [API reference](https://stock-out-predictor.netlify.app/api/docs) | [Daily pipeline](https://github.com/amannanda-22/stockout-predictor/actions/workflows/daily-forecast.yml)
+**[Live site](https://stockout-predictor-app.netlify.app)** | [Dashboard](https://stockout-predictor-app.netlify.app/app) | [API reference](https://stockout-predictor-app.netlify.app/api/docs) | [Daily pipeline](https://github.com/amannanda-22/stockout-predictor/actions/workflows/daily-forecast.yml)
 
 ![The landing page: drag the order date and the stock line recalculates](docs/screenshots/landing.png)
 
