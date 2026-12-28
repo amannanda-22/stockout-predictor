@@ -1,0 +1,12 @@
+# Python 3.11 or newer. The website itself needs only Node.js.
+numpy==2.4.6
+pandas==3.1.2
+scipy==1.17.1
+python-calamine==0.11.0
+lightgbm==4.7.0
+prophet==1.6.0
+statsmodels==0.15.0
+holidays==0.111
+SQLAlchemy==2.1.10
+alembic==1.20.1
+pytest==9.2.0

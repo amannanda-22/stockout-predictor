@@ -1,0 +1,59 @@
+{
+  "source": "Online Retail II (UCI Machine Learning Repository, id 502)",
+  "license": "CC BY 4.0",
+  "raw_rows": 1067371,
+  "clean_rows": 1008060,
+  "first_day": "2009-12-01",
+  "last_day": "2011-12-09",
+  "missing_values": {
+    "invoice": 0,
+    "sku": 0,
+    "description": 4382,
+    "quantity": 0,
+    "invoice_date": 0,
+    "price": 0,
+    "customer_id": 243007,
+    "country": 0
+  },
+  "steps": [
+    {
+      "step": "Overlapping sheets",
+      "rows_removed": 22523,
+      "reason": "1-9 December 2010 appears in both yearly sheets"
+    },
+    {
+      "step": "Unreadable rows",
+      "rows_removed": 0,
+      "reason": "Missing date or quantity"
+    },
+    {
+      "step": "Non-product codes",
+      "rows_removed": 5992,
+      "reason": "Postage, bank charges, manual adjustments and samples"
+    },
+    {
+      "step": "Zero or negative price",
+      "rows_removed": 5938,
+      "reason": "Stock write-offs and bad-debt adjustments, not sales"
+    },
+    {
+      "step": "Cancellation lines",
+      "rows_removed": 17973,
+      "reason": "Credit notes; the matching original order is netted out below"
+    },
+    {
+      "step": "Orders later cancelled in full",
+      "rows_removed": 6885,
+      "reason": "Same customer, product and quantity was credited"
+    },
+    {
+      "step": "Bulk order lines capped",
+      "rows_removed": 0,
+      "rows_changed": 13840,
+      "reason": "One-off wholesale lines above 4x the product's 90th-percentile line are capped at that level"
+    }
+  ],
+  "trading_days": 604,
+  "selected_products": 140,
+  "selected_daily_rows": 54113
+}

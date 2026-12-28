@@ -1,0 +1,151 @@
+@import "tailwindcss";
+@import "@fontsource-variable/sora";
+@import "@fontsource-variable/manrope";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+/* Any element can switch palette with data-theme, so the landing page can alternate. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a1512;
+  --surface: #101d18;
+  --raised: #172721;
+  --line: #263a32;
+  --line-strong: #3b5349;
+  --ink: #eef0e6;
+  --soft: #a9bab0;
+  --accent: #c8f04b;
+  --accent-ink: #14210a;
+  --accent-text: #c8f04b;
+  --mint: #7fe0b0;
+  --healthy: #3fbf85;
+  --watch: #e3b04c;
+  --reorder: #ee8a3c;
+  --critical: #f0675a;
+  --critical-text: #ff8d80;
+  --series-1: #79a326;
+  --series-2: #3b8fcb;
+  --series-3: #cc7a35;
+  --series-4: #b45f93;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f1e8;
+  --surface: #fbfaf5;
+  --raised: #ffffff;
+  --line: #dcd9ca;
+  --line-strong: #b5b5a2;
+  --ink: #14231b;
+  --soft: #4f6257;
+  --accent: #1d5c3f;
+  --accent-ink: #f7f8ef;
+  --accent-text: #1d5c3f;
+  --mint: #2c8f68;
+  --healthy: #1f8a5b;
+  --watch: #b9820f;
+  --reorder: #cf5f14;
+  --critical: #c0392f;
+  --critical-text: #a92d24;
+  --series-1: #3a7d1e;
+  --series-2: #2378b5;
+  --series-3: #b86a1a;
+  --series-4: #a14f7c;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-text: var(--accent-text);
+  --color-mint: var(--mint);
+  --color-healthy: var(--healthy);
+  --color-watch: var(--watch);
+  --color-reorder: var(--reorder);
+  --color-critical: var(--critical);
+  --color-critical-text: var(--critical-text);
+  --font-display: "Sora Variable", system-ui, sans-serif;
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html { scrollbar-gutter: stable; }
+  body, [data-theme] { background-color: var(--bg); color: var(--ink); }
+  body { font-family: var(--font-sans); font-size: 0.9375rem; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  /* Grid items may shrink below their content, so wide tables and tab bars scroll inside their own box. */
+  :where(.grid) > * { min-width: 0; }
+  button, select, summary, [role="slider"] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 4px; }
+  ::selection { background: var(--accent); color: var(--accent-ink); }
+  svg text { font-family: var(--font-sans); fill: var(--soft); font-size: 12px; }
+  table { font-variant-numeric: tabular-nums; }
+}
+
+@utility num { font-family: var(--font-mono); font-size: 0.93em; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+@utility field {
+  height: 2.375rem; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--raised); color: var(--ink); padding-inline: 0.7rem; font-size: 0.875rem;
+  &::placeholder { color: var(--soft); opacity: 1; }
+  &:hover { border-color: var(--soft); }
+  &[aria-invalid="true"] { border-color: var(--critical); }
+}
+
+input[type="range"] {
+  appearance: none; width: 100%; height: 28px; background: transparent; cursor: pointer;
+  &::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(var(--accent), var(--accent)) 0 / var(--fill, 50%) 100% no-repeat, var(--line-strong); }
+  &::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--ink); border: 4px solid var(--accent); box-shadow: 0 0 0 2px var(--surface); }
+  &::-moz-range-track { height: 4px; border-radius: 4px; background: var(--line-strong); }
+  &::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--accent); }
+  &::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--ink); border: 4px solid var(--accent); }
+}
+input[type="checkbox"] { width: 1.05rem; height: 1.05rem; accent-color: var(--accent); }
+
+/* Panels that slide over the page */
+dialog { color: var(--ink); background: var(--surface); border: 0; padding: 0; }
+dialog::backdrop { background: rgb(4 10 8 / 0.62); }
+dialog, dialog::backdrop { transition: opacity 260ms ease, transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), overlay 320ms allow-discrete, display 320ms allow-discrete; opacity: 0; }
+dialog[open], dialog[open]::backdrop { opacity: 1; }
+@starting-style { dialog[open], dialog[open]::backdrop { opacity: 0; } }
+.drawer { position: fixed; inset: 0 0 0 auto; height: 100dvh; max-height: none; width: min(46rem, 100vw); max-width: none; transform: translateX(3rem); }
+.drawer[open] { transform: none; }
+@starting-style { .drawer[open] { transform: translateX(3rem); } }
+.modal { margin: auto; border: 1px solid var(--line); border-radius: 14px; width: min(36rem, calc(100vw - 2rem)); max-height: calc(100dvh - 4rem); transform: translateY(1rem); }
+.modal[open] { transform: none; }
+@starting-style { .modal[open] { transform: translateY(1rem); } }
+
+@keyframes rise { from { transform: scaleY(0); } }
+@keyframes appear { from { opacity: 0; transform: translateY(8px); } }
+@keyframes saw { 0% { stroke-dashoffset: 62; } 70%, 100% { stroke-dashoffset: 0; } }
+@keyframes land { 0%, 25% { transform: scale(0); } 45%, 85% { transform: scale(1); } 100% { transform: scale(0); } }
+@keyframes shimmer { to { opacity: 0.45; } }
+.rise { transform-origin: bottom; transform-box: fill-box; animation: rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.appear { animation: appear 320ms ease backwards; }
+.skeleton { border-radius: 8px; background: var(--raised); animation: shimmer 900ms ease-in-out infinite alternate; }
+
+/* The mark travels from the landing page into the dashboard's sidebar. */
+/* Names must be unique on the page, or the browser drops the whole transition. */
+.brand-mark { view-transition-name: brand-mark; }
+footer .brand-mark { view-transition-name: none; }
+::view-transition-old(root) { animation: 220ms ease both leave; }
+::view-transition-new(root) { animation: 420ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms both enter; }
+@keyframes leave { to { opacity: 0; } }
+@keyframes enter { from { opacity: 0; transform: translateY(24px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+}
+
+@media print {
+  @page { margin: 16mm; }
+  .no-print { display: none !important; }
+  html, body, [data-theme] { background: #fff !important; color: #111 !important; }
+}

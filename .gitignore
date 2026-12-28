@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+.pytest_cache/
+.netlify/
+test-results/
+playwright-report/
+.env
+*.log
+data/raw/
+data/*.db
+data/*.db-*
+report.json

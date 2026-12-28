@@ -1,0 +1,103 @@
+name: Daily forecast
+
+# Advances the shop by one day: new sales, checks, forecasts, risks, orders.
+# The finished database replaces the `data` branch, which the website reads.
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+    inputs:
+      retrain:
+        description: Retrain the model even if it is recent
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: daily-forecast
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Fetch yesterday's database
+        run: |
+          if git fetch --depth 1 origin data 2>/dev/null; then
+            git show FETCH_HEAD:stockout.db.gz | gunzip > data/stockout.db
+            echo "Continuing from the published database"
+          else
+            gunzip -c data/snapshot/stockout.db.gz > data/stockout.db
+            echo "Nothing published yet, starting from the snapshot"
+          fi
+          python initialize_database.py
+
+      - name: Run the pipeline
+        id: pipeline
+        run: >
+          python run_pipeline.py
+          --trigger ${{ github.event_name == 'schedule' && 'schedule' || 'manual' }}
+          --report report.json
+          ${{ inputs.retrain && '--retrain' || '' }}
+
+      - name: Write the report
+        if: always() && steps.pipeline.outcome != 'skipped'
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          path = pathlib.Path("report.json")
+          if not path.exists():
+              print("The pipeline stopped before it could write a report.")
+              raise SystemExit
+          report = json.loads(path.read_text())
+          print(f"## {report['business_date']}: {report['status']}\n")
+          if report.get("message"):
+              print(f"> {report['message']}\n")
+          print("| Step | Result | Seconds | Detail |\n| --- | --- | ---: | --- |")
+          for step in report["steps"]:
+              print(f"| {step['name']} | {step['status']} | {step['seconds']:.2f} | {step['detail']} |")
+          PY
+
+      - uses: actions/upload-artifact@v6
+        if: always() && steps.pipeline.outcome != 'skipped'
+        with:
+          name: pipeline-report
+          path: report.json
+          if-no-files-found: ignore
+
+      # A failed run is published too: the site then shows the failure, and keeps the last good forecast.
+      - name: Publish the database
+        if: always() && steps.pipeline.outcome != 'skipped'
+        run: |
+          mkdir publish
+          gzip -9 -n -c data/stockout.db > publish/stockout.db.gz
+          cp report.json publish/ 2>/dev/null || true
+          printf '# Published data\n\nWritten by the daily forecast workflow. The website reads `stockout.db.gz` from here.\n' > publish/README.md
+          cd publish
+          git init -q -b data
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Forecast of $(date -u +%F)"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+
+      - name: Report a failure
+        if: failure()
+        run: |
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "Daily forecast failed in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "Failed again: $RUN_URL"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "Daily forecast failed" --body "The site keeps showing the last good forecast. Log: $RUN_URL"
+          fi
