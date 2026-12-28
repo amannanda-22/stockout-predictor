@@ -6,6 +6,7 @@ import { z } from "zod";
 import { approvalInput, ask, claudeEnabled, resume } from "./agent/graph.ts";
 import { catalogue, type Catalogue } from "./lib/catalogue.ts";
 import { HttpError } from "./lib/errors.ts";
+import { missingFiles } from "./lib/files.ts";
 import * as reports from "./lib/reports.ts";
 import * as work from "./lib/workspace.ts";
 import { workflow } from "./lib/workflow-store.ts";
@@ -149,10 +150,14 @@ const csv = (c: Context, name: string, text: string) =>
 // ---- System -------------------------------------------------------------------------------------------------------
 route("get", "/health", {
   tag: "System", summary: "Service state, data date and which stores and assistant are in use", response: s.healthSchema,
-  run: ({ data }): s.Health => ({
-    status: "ok", businessDate: data.businessDate, lastRun: data.generatedAt, model: data.modelVersion, dataOrigin: data.db.origin,
-    workflowStore: process.env.NETLIFY_DB_URL ? "postgres" : "sqlite", assistant: claudeEnabled() ? "claude" : "rules",
-  }),
+  run: ({ data }): s.Health => {
+    const missing = missingFiles();
+    if (missing.length) throw new Error(`Files missing from the deployment: ${missing.join(", ")}`);
+    return {
+      status: "ok", businessDate: data.businessDate, lastRun: data.generatedAt, model: data.modelVersion, dataOrigin: data.db.origin,
+      workflowStore: process.env.NETLIFY_DB_URL ? "postgres" : "sqlite", assistant: claudeEnabled() ? "claude" : "rules",
+    };
+  },
 });
 
 // ---- Inventory ----------------------------------------------------------------------------------------------------

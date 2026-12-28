@@ -207,7 +207,7 @@ The first production deploy creates the Postgres database and applies [the migra
 | Suite | Tests | Covers |
 | --- | ---: | --- |
 | Pytest | 56 | Cleaning, leak-free features, reorder maths, the pipeline including failures |
-| Vitest | 131 | Python and TypeScript parity, every API route, data refresh and outages, the approval workflow, the assistant, components |
+| Vitest | 132 | Python and TypeScript parity, every API route, data refresh and outages, the approval workflow, the assistant, components |
 | Playwright | 65 | Every page in dark and light, on desktop and phone: loads, fits, no console errors, WCAG AA. Also approving, editing and exporting an order. |
 
 The browser tests also run against the live site: `BASE_URL=https://stock-out-predictor.netlify.app npm run test:e2e`. [Every push](https://github.com/amannanda-22/stockout-predictor/actions/workflows/ci.yml) runs all three suites, plus `setup.bat` and `run.bat` on a clean Windows machine.

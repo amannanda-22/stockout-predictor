@@ -27,6 +27,16 @@ afterAll(() => {
   server.close();
 });
 
+test("data files are found when the function runs from another folder", async () => {
+  const cwd = vi.spyOn(process, "cwd").mockReturnValue("/somewhere/else");
+  vi.resetModules();
+  const { missingFiles } = await import("../../server/lib/files.ts");
+  const { namedSql } = await import("../../server/lib/analytics-store.ts");
+  expect(missingFiles()).toEqual([]);
+  expect(namedSql("xyz_segmentation")).toContain("SELECT");
+  cwd.mockRestore();
+});
+
 test("falls back to the snapshot, then switches to the published data and keeps it through an outage", async () => {
   const { analytics } = await import("../../server/lib/analytics-store.ts");
   const start = Date.now();

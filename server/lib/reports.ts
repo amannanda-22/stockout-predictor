@@ -1,6 +1,5 @@
 /** Read-only views assembled from the pipeline database. */
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import type { ModelReport, Overview, PipelineReport, ProductDetail, ProductRow, ReportResult, Scenario, Segments, Simulation } from "../../shared/schemas.ts";
 import { addDays, daysBetween } from "../../shared/dates.ts";
@@ -8,6 +7,7 @@ import { sortProducts } from "../../shared/products.ts";
 import { decideFor, explain, portableModel, salesSeries, toRow, type Catalogue } from "./catalogue.ts";
 import { namedSql } from "./analytics-store.ts";
 import { HttpError } from "./errors.ts";
+import { projectFile } from "./files.ts";
 import { predict } from "./forecast.ts";
 import type { Workspace } from "./workspace.ts";
 
@@ -104,7 +104,7 @@ let backtests: Map<string, BacktestRow[]> | undefined;
 function backtest(sku: string): BacktestRow[] {
   if (!backtests) {
     backtests = new Map();
-    const lines = gunzipSync(readFileSync(join(process.cwd(), "artifacts", "backtest.csv.gz"))).toString("utf8").trim().split("\n").slice(1);
+    const lines = gunzipSync(readFileSync(projectFile("artifacts", "backtest.csv.gz"))).toString("utf8").trim().split("\n").slice(1);
     const latest = lines.reduce((max, line) => (line.slice(0, 10) > max ? line.slice(0, 10) : max), "");
     for (const line of lines) {
       const [origin, code, date, ...values] = line.trim().split(",") as [string, string, string, ...string[]];

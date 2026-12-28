@@ -11,12 +11,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { gunzipSync } from "node:zlib";
+import { projectFile } from "./files.ts";
 
 const RECHECK_MS = 10 * 60_000;
 const RETRY_MS = 60_000;
-const LOCAL = join(process.cwd(), "data", "stockout.db");
-const SNAPSHOT = join(process.cwd(), "data", "snapshot", "stockout.db.gz");
-const SQL_DIRECTORY = join(process.cwd(), "sql");
+const LOCAL = projectFile("data", "stockout.db");
+const SNAPSHOT = projectFile("data", "snapshot", "stockout.db.gz");
+const SQL_DIRECTORY = projectFile("sql");
 
 export interface AnalyticsDatabase {
   version: string;
