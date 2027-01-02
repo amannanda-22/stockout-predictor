@@ -1,0 +1,102 @@
+{
+  "status": "success",
+  "run_id": 17,
+  "business_date": "2011-09-27",
+  "steps": [
+    {
+      "name": "Load sales",
+      "status": "success",
+      "seconds": 0.03,
+      "detail": "101 new rows, 47,328 in total"
+    },
+    {
+      "name": "Validate data",
+      "status": "success",
+      "seconds": 0.01,
+      "detail": "6 of 6 checks passed"
+    },
+    {
+      "name": "Update inventory",
+      "status": "success",
+      "seconds": 1.73,
+      "detail": "53 open order lines"
+    },
+    {
+      "name": "Select model",
+      "status": "success",
+      "seconds": 0.02,
+      "detail": "lgbm-20110925, 2 days old"
+    },
+    {
+      "name": "Forecast 28 days",
+      "status": "success",
+      "seconds": 0.03,
+      "detail": "140 products, 4 on the limited-history fallback"
+    },
+    {
+      "name": "Measure uncertainty",
+      "status": "success",
+      "seconds": 0.0,
+      "detail": "Gamma lead-time demand, sigma grows as days^0.68, interval factor 1.00"
+    },
+    {
+      "name": "Safety stock, reorder points and quantities",
+      "status": "success",
+      "seconds": 0.13,
+      "detail": "82 healthy, 28 reorder, 21 watch, 9 critical"
+    },
+    {
+      "name": "Refresh analytics",
+      "status": "success",
+      "seconds": 0.05,
+      "detail": "6 documents"
+    },
+    {
+      "name": "Save results",
+      "status": "success",
+      "seconds": 0.07,
+      "detail": "run 17, 3,920 forecast rows"
+    }
+  ],
+  "validation": {
+    "rows_checked": 101,
+    "checks": [
+      {
+        "name": "Row schema",
+        "passed": true,
+        "severity": "error",
+        "detail": "101 rows match the expected types and ranges"
+      },
+      {
+        "name": "No duplicate product-days",
+        "passed": true,
+        "severity": "error",
+        "detail": "0 duplicates"
+      },
+      {
+        "name": "Known products",
+        "passed": true,
+        "severity": "error",
+        "detail": "Every code is in the catalogue"
+      },
+      {
+        "name": "No future sales",
+        "passed": true,
+        "severity": "error",
+        "detail": "0 rows dated after 2011-09-27"
+      },
+      {
+        "name": "Sales received for the day",
+        "passed": true,
+        "severity": "error",
+        "detail": "101 products sold on 2011-09-27"
+      },
+      {
+        "name": "Volume in normal range",
+        "passed": true,
+        "severity": "warning",
+        "detail": "3681 units against a median of 3148 (+0.4 robust deviations)"
+      }
+    ]
+  }
+}
